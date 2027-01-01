@@ -29,6 +29,8 @@ public class GatewaySecurityProperties {
     private String spaBaseUrl = "http://localhost:5173";
     private boolean exposeApiDocs = false;
     private DataSize maxRequestSize = DataSize.ofMegabytes(1);
+    // Parent domain for the XSRF-TOKEN cookie when the SPA and the gateway are sibling hosts (AWS); unset locally
+    private String csrfCookieDomain;
 
     public Keycloak getKeycloak() {
         return keycloak;
@@ -69,6 +71,15 @@ public class GatewaySecurityProperties {
     public void setMaxRequestSize(DataSize maxRequestSize) {
         this.maxRequestSize = maxRequestSize;
     }
+
+    public String getCsrfCookieDomain() {
+        return csrfCookieDomain;
+    }
+
+    public void setCsrfCookieDomain(String csrfCookieDomain) {
+        this.csrfCookieDomain = csrfCookieDomain;
+    }
+
 
     public static class Keycloak {
 
