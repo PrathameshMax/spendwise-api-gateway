@@ -138,7 +138,7 @@ public class SecurityConfig {
 
     // The SPA reads XSRF-TOKEN with JavaScript and echoes it in X-XSRF-TOKEN. On AWS the SPA is on
     // dev.spendwise.one and the gateway on api-dev.spendwise.one, so the cookie goes on the parent domain.
-    private static CookieServerCsrfTokenRepository csrfTokenRepository(String cookieDomain) {
+    static CookieServerCsrfTokenRepository csrfTokenRepository(String cookieDomain) {
         CookieServerCsrfTokenRepository repository = CookieServerCsrfTokenRepository.withHttpOnlyFalse();
         if (cookieDomain != null && !cookieDomain.isBlank()) {
             repository.setCookieCustomizer(cookie -> cookie.domain(cookieDomain));
