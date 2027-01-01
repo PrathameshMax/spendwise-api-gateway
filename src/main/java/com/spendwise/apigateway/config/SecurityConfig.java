@@ -89,7 +89,7 @@ public class SecurityConfig {
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .csrf(csrf -> csrf
-                        .csrfTokenRepository(CookieServerCsrfTokenRepository.withHttpOnlyFalse())
+                        .csrfTokenRepository(csrfTokenRepository(properties.getCsrfCookieDomain()))
                         .csrfTokenRequestHandler(new ServerCsrfTokenRequestAttributeHandler()))
                 .headers(headers -> headers
                         .hsts(hsts -> hsts.maxAge(Duration.ofDays(365)).includeSubdomains(true).preload(true))
@@ -135,6 +135,17 @@ public class SecurityConfig {
                 .addFilterAfter(new CsrfCookieWebFilter(), SecurityWebFiltersOrder.CSRF);
         return http.build();
     }
+
+    // The SPA reads XSRF-TOKEN with JavaScript and echoes it in X-XSRF-TOKEN. On AWS the SPA is on
+    // dev.spendwise.one and the gateway on api-dev.spendwise.one, so the cookie goes on the parent domain.
+    static CookieServerCsrfTokenRepository csrfTokenRepository(String cookieDomain) {
+        CookieServerCsrfTokenRepository repository = CookieServerCsrfTokenRepository.withHttpOnlyFalse();
+        if (cookieDomain != null && !cookieDomain.isBlank()) {
+            repository.setCookieCustomizer(cookie -> cookie.domain(cookieDomain));
+        }
+        return repository;
+    }
+
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource(GatewaySecurityProperties properties) {
